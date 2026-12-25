@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dictionary dlo="Kowloon East">
+  <variable name="applicant_addr" label="Applicant address" mapsTo="applicant_addr" description="Correspondence address" />
+  <variable name="applicant_name" label="Applicant name" mapsTo="applicant_name" description="Name of the applicant" />
+  <variable name="case_id" label="Case number" mapsTo="case_id" description="Waiver case number" />
+  <variable name="dlo_addr" label="DLO address" mapsTo="dlo_addr" description="District Lands Office address" />
+  <variable name="dlo_name" label="DLO name" mapsTo="dlo_name" description="District Lands Office name" />
+  <variable name="dlo_phone" label="DLO phone" mapsTo="dlo_phone" description="District Lands Office telephone" />
+  <variable name="fee_amount" label="Fee amount" mapsTo="fee_amount" description="Fee payable on the case" />
+  <variable name="letter_date" label="Letter date" mapsTo="letter_date" description="Date printed on the letter" />
+  <variable name="lot_description" label="Lot description" mapsTo="lot_description" description="Land lot on the case" />
+  <variable name="waiver_no" label="Waiver number" mapsTo="waiver_no" description="Waiver reference" />
+</dictionary>

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="noindex,nofollow" name="robots"/><meta content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'self'" http-equiv="Content-Security-Policy"/><title>WPS · LAO-002 demonstration</title><link rel="stylesheet" href="styles.css?v=aim83-inq1"></head><body class="public-form"><header class="public-header"><img alt="Lands Department" src="assets/landsd-logo.svg"/><nav aria-label="Language"><button type="button" class="lang-switch" data-lang="en">Eng</button><button type="button" class="lang-switch" data-lang="tc">繁</button><button type="button" class="lang-switch" data-lang="sc">简</button><a href="#inquiry" i18ntext="inquiry"></a></nav></header><p id="portal-error" role="alert"></p><section hidden="" id="maintenance" class="public-maintenance" role="status"><h1 id="maintenance-title"></h1><p id="maintenance-copy"></p></section><section hidden="" id="receipt"></section><main class="tpl-page" id="main">
+<section class="p-2">
+<h1 i18ntext="title"></h1>
+<form id="formv" name="formv" novalidate="">
+<div id="basic-form">
+<div class="d-none d-lg-block">
+<div class="d-flex flex-row w-100 rounded-top tabNext">
+<div class="selected">
+<input id="tab1" name="tabs" type="radio"/>
+<label checked="checked" class="tabone-level fontSizeSmall" for="tab1">
+<b i18ntext="part1"></b><br/>
+<p class="px-4" i18ntext="part1Title"></p>
+</label>
+</div>
+<div>
+<input id="tab2" name="tabs" type="radio"/>
+<label class="tabone-level fontSizeSmall" for="tab2">
+<b i18ntext="part2"></b><br/>
+<p class="px-4" i18ntext="part2Title"></p>
+</label>
+</div>
+<div>
+<input id="tab3" name="tabs" type="radio"/>
+<label class="tabone-level fontSizeSmall" for="tab3">
+<b i18ntext="part3"></b><br/>
+<p class="px-4" i18ntext="part3Title"></p>
+</label>
+</div>
+<div>
+<input id="tab4" name="tabs" type="radio"/>
+<label class="tabone-level fontSizeSmall" for="tab4">
+<b i18ntext="part4"></b><br/>
+<p class="px-4" i18ntext="part4Title"></p>
+</label>
+</div>
+<div>
+<input id="tab5" name="tabs" type="radio"/>
+<label class="tabone-level fontSizeSmall" for="tab5">
+<b i18ntext="part5"></b><br/>
+<p class="px-4" i18ntext="part5Title"></p>
+</label>
+</div>
+</div>
+</div>
+<!-- Part 1 -->
+<div class="mobileTab d-block d-lg-none">
+<b i18ntext="part1"></b><br/>
+<span i18ntext="part1Title"></span>
+</div>
+<div class="tabContent tab1" data-tab="tab1">
+<div class="contentWrapper">
+<div class="row d-flex justify-content-between px-3">
+<h3 i18ntext="part1Title"></h3>
+<div class="buttonWrapper">
+<button aria-describedby="button-desc" class="prefill-dark" id="prefillBtn" type="button">
+<span class="prefill-buttontext" i18ntext="fillingWithIAMSmart"></span>
+</button>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="nameOfApplicants" i18ntext="labelNameOfTheApplicants"></label>
+<div class="col-lg-9">
+<div class="d-flex position-relative">
+<input class="form-control iAMSmart-field" i18ntext="placeHolderNameOfTheApplicants" id="nameOfApplicants" maxlength="100" name="nameOfApplicants" required="" type="text" value=""/>
+<span class="ml-3 text-danger mandatory-icon" style="">*</span>
+<span class="prefill-color iAMSmart-icon" style="margin-left:2px; display:none;"></span>
+</div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="companyName" i18ntext="labelCO"></label>
+<div class="col-lg-9">
+<div class="d-flex position-relative">
+<input class="form-control mr-3-5" i18ntext="placeHolderCompanyName" id="companyName" maxlength="100" name="companyName" type="text"/>
+</div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="hkid" i18ntext="labelHKIdentityCardNumber">
+</label>
+<div class="col-lg-9">
+<div class="d-flex position-relative">
+<input class="form-control" fixlength="4" i18ntext="placeHolderHKIdentityCardNumber" id="hkid" maxlength="4" name="hkid" required="" type="text" validatehkid=""/>
+<span class="ml-3 text-danger">*</span>
+</div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="identityOfTheApplicant" i18ntext="labelIdentityOfTheApplicant">
+</label>
+<div class="col-lg-9">
+<div class="d-flex position-relative">
+<select class="form-control identityOfTheApplicant" id="identityOfTheApplicant" name="identityOfTheApplicant" required="">
+<option i18ntext="pleaseChoose" value=""></option>
+<option i18ntext="labelSoleOwner" i18nvalue="labelSoleOwner"></option>
+<option i18ntext="labelCoOwners" i18nvalue="labelCoOwners"></option>
+<option i18ntext="labelTrusteeOfTheOwner" i18nvalue="labelTrusteeOfTheOwner"></option>
+<option i18ntext="labelAdministratorExecutorOfTheOwner" i18nvalue="labelAdministratorExecutorOfTheOwner"></option>
+<option i18ntext="labelPersonalRepresentativeOfTheOwner" i18nvalue="labelPersonalRepresentativeOfTheOwner"></option>
+<option i18ntext="labelAgentOfTheOwner" i18nvalue="labelAgentOfTheOwner"></option>
+<option i18ntext="labelIntendingPurchaser" i18nvalue="labelIntendingPurchaser"></option>
+</select>
+<span class="ml-3 text-danger">*</span>
+</div>
+</div>
+</div>
+<div class="form_field_applicant_wrapper extraInputWrapper"></div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="correspondenceAddress1" i18ntext="labelCorrespondenceAddress">
+</label>
+<div class="col-lg-9">
+<div class="d-flex position-relative">
+<input class="form-control iAMSmart-field" i18ntext="placeHolderCorrespondenceAddress" id="correspondenceAddress1" maxlength="100" name="correspondenceAddress1" required="" type="text" value=""/>
+<span class="ml-3 text-danger mandatory-icon" style="">*</span>
+<span class="prefill-color iAMSmart-icon" style="margin-left:2px; display:none;"></span>
+</div>
+<div class="d-flex position-relative">
+<input class="form-control mt-2 mr-3-5" id="correspondenceAddress2" maxlength="100" name="correspondenceAddress2" type="text"/>
+</div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="phone" i18ntext="labelTelephoneNumber"></label>
+<div class="col-lg-9">
+<div class="d-flex position-relative">
+<input class="form-control iAMSmart-field" fixlength="8" i18ntext="placeHolderTelephoneNumber" id="phone" maxlength="8" name="phone" required="" type="tel" value=""/>
+<span class="ml-3 text-danger mandatory-icon" style="">*</span>
+<span class="prefill-color iAMSmart-icon" style="margin-left:2px; display:none;"></span>
+</div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="email" i18ntext="labelEmailAddress"></label>
+<div class="col-lg-9">
+<div class="d-flex position-relative">
+<input class="form-control iAMSmart-field" i18ntext="placeHolderEmailAddress" id="email" maxlength="100" name="email" required="" type="email" value="" aria-describedby="email-otp-note"/>
+<span class="ml-3 text-danger mandatory-icon" style="">*</span>
+<span class="prefill-color iAMSmart-icon" style="margin-left:2px; display:none;"></span>
+</div>
+<small class="remark" id="email-otp-note" i18ntext="emailOtpNote"></small>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="emailConfirm" i18ntext="labelEmailConfirm"></label>
+<div class="col-lg-9">
+<div class="d-flex position-relative">
+<input class="form-control" i18ntext="placeHolderEmailConfirm" id="emailConfirm" maxlength="100" name="emailConfirm" required="" type="email" value="" autocomplete="off"/>
+<span class="ml-3 text-danger mandatory-icon" style="">*</span>
+</div>
+</div>
+</div>
+</div>
+<div class="buttonsWrapper">
+<div class="form-group row mt-5">
+<div class="col-lg-12">
+<div class="float-right">
+<button class="btn btn-primary mr-2" i18ntext="previous" name="previousButton" type="button"></button>
+<button class="btn btn-primary" i18ntext="next" name="nextButton" type="button"></button>
+</div>
+</div>
+</div>
+</div>
+<div class="formNo">
+<span i18ntext="formNoLabel"></span>:
+            <span i18ntext="formNo"></span>
+</div>
+</div>
+<!-- Part 2 -->
+<div class="mobileTab d-block d-lg-none">
+<b i18ntext="part2"></b><br/>
+<span i18ntext="part2Title"></span>
+</div>
+<div class="tabContent tab2" data-tab="tab2">
+<div class="contentWrapper">
+<h3 i18ntext="part2Title"></h3>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="lotNo" i18ntext="labelLotNo"></label>
+<div class="col-lg-9 d-flex">
+<div class="w-100 position-relative">
+<input class="form-control" i18ntext="placeHolderLotNo" id="lotNo" maxlength="100" name="lotNo" required="" type="text"/>
+<span class="text-danger requireDot">*</span>
+</div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="propertyAddress1" i18ntext="labelPropertyAddress">
+</label>
+<div class="col-lg-9 d-flex flex-column">
+<div class="w-100 position-relative">
+<input class="form-control" i18ntext="placeHolderPropertyAddress" id="propertyAddress1" maxlength="100" name="propertyAddress1" required="" type="text"/>
+<span class="text-danger requireDot">*</span>
+</div>
+<div class="w-100 position-relative">
+<input class="form-control mt-2" id="propertyAddress2" maxlength="100" name="propertyAddress2" type="text"/>
+</div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="district" i18ntext="labelDistrict"></label>
+<div class="col-lg-9">
+<div class="w-100 position-relative">
+<select class="form-control" disabled="" id="district" name="district" required="">
+<option i18ntext="clickMapNotice" value=""></option>
+<option i18ntext="HongKongEast" i18nvalue="HongKongEast"></option>
+<option i18ntext="hongKongWestSouth" i18nvalue="hongKongWestSouth"></option>
+<option i18ntext="kowloonEast" i18nvalue="kowloonEast"></option>
+<option i18ntext="kowloonWest" i18nvalue="kowloonWest"></option>
+<option i18ntext="islands" i18nvalue="islands"></option>
+<option i18ntext="north" i18nvalue="north"></option>
+<option i18ntext="shaTin" i18nvalue="shaTin"></option>
+<option i18ntext="saiKung" i18nvalue="saiKung"></option>
+<option i18ntext="taiPo" i18nvalue="taiPo"></option>
+<option i18ntext="tsuenWanKwaiTsing" i18nvalue="tsuenWanKwaiTsing"></option>
+<option i18ntext="tuenMun" i18nvalue="tuenMun"></option>
+<option i18ntext="yuenLong" i18nvalue="yuenLong"></option>
+</select>
+<span class="text-danger requireDot">*</span>
+</div>
+</div>
+</div>
+<div class="form-group hideInPreview">
+<div class="mapAreaContainerShow" id="mapAreaContainer">
+<div class="shadow" id="map-area"><button aria-label="Select location on Hong Kong map" id="map-pick" type="button"><img alt="Hong Kong map" src="assets/hong-kong-map.svg"/><span hidden="" id="map-pin">📍</span></button><small><a href="https://commons.wikimedia.org/wiki/File:China_Hong_Kong_location_map.svg" rel="noopener" target="_blank">Map: Wikimedia Commons · Maximilian Dörrbecker (Chumwa) and contributors </a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Unmodified map</small><p i18ntext="demoMap"></p></div>
+<div class="landsdlogo" id="landsdlogo"></div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="zoning" i18ntext="labelZoning"></label>
+<div class="col-lg-9 d-flex">
+<div class="w-100 position-relative">
+<select class="form-control" id="zoning" name="zoning">
+<option i18ntext="pleaseChoose" value=""></option>
+<option i18ntext="agriculture" i18nvalue="agriculture"></option>
+<option i18ntext="coastalProtectionArea" i18nvalue="coastalProtectionArea"></option>
+<option i18ntext="commercial" i18nvalue="commercial"></option>
+<option i18ntext="commercialResidential" i18nvalue="commercialResidential"></option>
+<option i18ntext="comprehensiveDevelopmentArea" i18nvalue="comprehensiveDevelopmentArea"></option>
+<option i18ntext="conservationArea" i18nvalue="conservationArea"></option>
+<option i18ntext="countryPark" i18nvalue="countryPark"></option>
+<option i18ntext="governmentInstitutionOrCommunity" i18nvalue="governmentInstitutionOrCommunity"></option>
+<option i18ntext="industrial" i18nvalue="industrial"></option>
+<option i18ntext="openSpace" i18nvalue="openSpace"></option>
+<option i18ntext="otherSpecifiedUses" i18nvalue="otherSpecifiedUses"></option>
+<option i18ntext="recreation" i18nvalue="recreation"></option>
+<option i18ntext="residentialGroupA" i18nvalue="residentialGroupA"></option>
+<option i18ntext="residentialGroupB" i18nvalue="residentialGroupB"></option>
+<option i18ntext="residentialGroupC" i18nvalue="residentialGroupC"></option>
+<option i18ntext="residentialGroupD" i18nvalue="residentialGroupD"></option>
+<option i18ntext="residentialGroupE" i18nvalue="residentialGroupE"></option>
+<option i18ntext="siteOfSpecialScientificInterest" i18nvalue="siteOfSpecialScientificInterest"></option>
+<option i18ntext="villageTypeDevelopment" i18nvalue="villageTypeDevelopment"></option>
+<option i18ntext="notApplicable" i18nvalue="notApplicable"></option>
+</select>
+</div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="planningPermissionFromTownPlanningBoard" i18ntext="labelPlanningPermissionFromTownPlanningBoard"></label>
+<div class="col-lg-9 d-flex flex-column">
+<div class="w-100 position-relative">
+<select class="form-control" id="planningPermissionFromTownPlanningBoard" name="planningPermissionFromTownPlanningBoard">
+<option i18ntext="pleaseChoose" value=""></option>
+<option data-extra="planningPermissionFromTownPlanningBoardObtained" i18ntext="theRequiredPlanningPermissionHasBeenObtainedACopyOfWhichIsAttached" i18nvalue="theRequiredPlanningPermissionHasBeenObtainedACopyOfWhichIsAttached"></option>
+<option i18ntext="theProposedUsesDoesNotRequirePlanningPermissionFromTheTownPlanningBoard" i18nvalue="theProposedUsesDoesNotRequirePlanningPermissionFromTheTownPlanningBoard"></option>
+</select>
+</div>
+<div class="w-100 d-flex position-relative pl-1 mt-2 planningPermissionFromTownPlanningBoard extraInputWrapper"></div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="leaseRestriction" i18ntext="labelLeaseRestriction"></label>
+<div class="col-lg-9 d-flex">
+<div class="w-100 d-flex position-relative">
+<div class="w-100">
+<select class="form-control" id="leaseRestriction" name="leaseRestriction" required="">
+<option i18ntext="pleaseChoose" value=""></option>
+<option i18ntext="UserRestriction" i18nvalue="UserRestriction"></option>
+<option data-extra="otherRestrictions" i18ntext="OtherRestriction" i18nvalue="OtherRestriction"></option>
+</select>
+</div>
+<div class="w-100 ml-3 leaseRestriction extraInputWrapper hidden"></div>
+<span class="text-danger requireDot">*</span>
+</div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="containedIn" i18ntext="labelContainedIn">
+</label>
+<div class="col-lg-9 d-flex flex-column">
+<div class="w-100 position-relative">
+<select class="form-control" id="containedIn" name="containedIn">
+<option i18ntext="pleaseChoose" value=""></option>
+<option i18ntext="theLease" i18nvalue="theLease"></option>
+<option data-extra="specialConditionOfNewGrant" i18ntext="specialConditionOfNewGrant" i18nvalue="specialConditionOfNewGrant"></option>
+<option data-extra="specialConditionOfOtherLandDocument" i18ntext="specialConditionOfOtherLandDocument" i18nvalue="specialConditionOfOtherLandDocument"></option>
+</select>
+</div>
+<div class="position-relative pl-1 mt-2 containedIn extraInputWrapper hidden"></div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="waiverApplicationArea" i18ntext="labelWaiverApplicationArea">
+</label>
+<div class="col-lg-9 d-flex flex-column">
+<div class="w-100 position-relative">
+<select class="form-control" id="waiverApplicationArea" name="waiverApplicationArea">
+<option i18ntext="pleaseChoose" value=""></option>
+<option data-extra="waiverApplicationAreaDetail" i18ntext="thewholeLot" i18nvalue="thewholeLot"></option>
+<option data-extra="waiverApplicationAreaDetail" i18ntext="portionOfTheLot" i18nvalue="portionOfTheLot"></option>
+<option data-extra="waiverApplicationAreaDetail" i18ntext="thePremises" i18nvalue="thePremises"></option>
+<option data-extra="waiverApplicationAreaDetail" i18ntext="portionOfThePremises" i18nvalue="portionOfThePremises"></option>
+</select>
+</div>
+<div class="w-100 d-flex position-relative pl-1 mt-2 waiverApplicationArea extraInputWrapper hidden"></div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="proposedUse" i18ntext="labelProposedUse"></label>
+<div class="col-lg-9 d-flex">
+<div class="w-100 d-flex position-relative">
+<div class="w-100">
+<select class="form-control" id="proposedUse" name="proposedUse" required="">
+<option i18ntext="pleaseChoose" value=""></option>
+<option i18ntext="agriculturalFishPondsFarm" i18nvalue="agriculturalFishPondsFarm"></option>
+<option i18ntext="carRepairing" i18nvalue="carRepairing"></option>
+<option i18ntext="eatingPlaceOutsideSeatingAccommodation" i18nvalue="eatingPlaceOutsideSeatingAccommodation"></option>
+<option i18ntext="factoryWorkshopPlant" i18nvalue="factoryWorkshopPlant"></option>
+<option i18ntext="logisticCentreLogisticYard" i18nvalue="logisticCentreLogisticYard"></option>
+<option i18ntext="office" i18nvalue="office"></option>
+<option i18ntext="parking" i18nvalue="parking"></option>
+<option i18ntext="recycling" i18nvalue="recycling"></option>
+<option i18ntext="shopsAndServices" i18nvalue="shopsAndServices"></option>
+<option i18ntext="utilityInstallations" i18nvalue="utilityInstallations"></option>
+<option i18ntext="warehouseStorageGodown" i18nvalue="warehouseStorageGodown"></option>
+<option data-extra="proposedUseOther" i18ntext="others" i18nvalue="others" value="Others"></option>
+</select>
+</div>
+<div class="w-100 ml-3 proposedUse extraInputWrapper hidden"></div>
+<span class="text-danger requireDot">*</span>
+</div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="bdConsultationRequired" i18ntext="labelBdConsultation"></label>
+<div class="col-lg-9 d-flex">
+<select class="form-control" id="bdConsultationRequired" name="bdConsultationRequired" required="">
+<option i18ntext="pleaseChoose" value=""></option>
+<option value="Yes" i18ntext="yes"></option>
+<option value="No" i18ntext="no"></option>
+</select>
+<span class="text-danger requireDot">*</span>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="othersForBusinessOperatorAffectedByLandResumptionAndClearanceExercise" i18ntext="labelOthersForBusinessOperatorAffectedByLandResumptionAndClearanceExercise">
+</label>
+<div class="col-lg-9 d-flex flex-column">
+<div class="w-100 position-relative">
+<p class="m-1 mt-2" i18ntext="labelOthersForBusinessOperatorAffectedByLandResumptionAndClearanceExerciseRemark"></p>
+<select class="form-control" id="othersForBusinessOperatorAffectedByLandResumptionAndClearanceExercise" name="othersForBusinessOperatorAffectedByLandResumptionAndClearanceExercise">
+<option i18ntext="pleaseChoose" value=""></option>
+<option data-extra="othersForBusinessOperatorAffectedByLandResumptionAndClearanceExerciseYes" i18ntext="yes" i18nvalue="yes"></option>
+<option i18ntext="no" i18nvalue="no"></option>
+</select>
+</div>
+<div class="w-100 d-flex position-relative pl-1 mt-2 othersForBusinessOperatorAffectedByLandResumptionAndClearanceExercise extraInputWrapper hidden"></div>
+</div>
+</div>
+</div>
+<div class="buttonsWrapper">
+<div class="form-group row mt-5">
+<div class="col-lg-12">
+<div class="float-right">
+<button class="btn btn-primary mr-2" i18ntext="previous" name="previousButton" type="button"></button>
+<button class="btn btn-primary" i18ntext="next" name="nextButton" type="button"></button>
+</div>
+</div>
+</div>
+</div>
+<div class="formNo">
+<span i18ntext="formNoLabel"></span>:
+            <span i18ntext="formNo"></span>
+</div>
+</div>
+<!-- Part 3 -->
+<div class="mobileTab d-block d-lg-none">
+<b i18ntext="part3"></b><br/>
+<span i18ntext="part3Title"></span>
+</div>
+<div class="tabContent tab3" data-tab="tab3">
+<div class="contentWrapper">
+<h3 i18ntext="part3Title"></h3>
+<p i18ntext="documentRemark"></p>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="documentA" i18ntext="labelDocumentA">
+</label>
+<div class="col-lg-9 d-flex">
+<div class="w-100 position-relative" data-document="documentA" data-required></div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="documentB" i18ntext="labelDocumentB">
+</label>
+<div class="col-lg-9 d-flex">
+<div class="w-100 position-relative" data-document="documentB"></div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="documentC" i18ntext="labelDocumentC">
+</label>
+<div class="col-lg-9 d-flex">
+<div class="w-100 position-relative" data-document="documentC"></div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="documentDType" i18ntext="labelDocumentD"></label>
+<div class="col-lg-9 d-flex flex-column">
+<div class="w-100 position-relative">
+<select class="form-control" id="documentDType" name="documentDType">
+<option i18ntext="pleaseChoose" value=""></option>
+<option data-extra="documentDType" i18ntext="floorPlans" i18nvalue="floorPlans"></option>
+<option data-extra="documentDType" i18ntext="buildingPlans" i18nvalue="buildingPlans"></option>
+<option data-extra="documentDType" i18ntext="sitePlans" i18nvalue="sitePlans"></option>
+<option data-extra="documentDType" i18ntext="drainagePlans" i18nvalue="drainagePlans"></option>
+<option data-extra="documentDTypeOther" i18ntext="others" i18nvalue="others"></option>
+</select>
+</div>
+<div class="w-100 d-flex position-relative mt-2 documentDType extraInputWrapper hidden"></div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="documentEType" i18ntext="labelDocumentE"></label>
+<div class="col-lg-9 d-flex flex-column">
+<p class="remark mt-2" i18ntext="labelPleaseClickTheFollowingCheckboxesIfApplicable"></p>
+<div class="checkbox-group">
+<div class="form-check mb-2 mr-2">
+<input class="form-check-input" id="documentECheckbox1" multiple="" name="documentEType[]" requiredname="documentEType" type="checkbox" value="Records / photos of pre-clearance survey number marked by Lands Department"/>
+<label class="form-check-label" for="documentECheckbox1" i18ntext="recordsPhotosOfPreClearanceSurveyNumberMarkedByLandsDepartment">
+</label>
+</div>
+<div class="form-check mb-2 mr-2">
+<input class="form-check-input" id="documentECheckbox2" multiple="" name="documentEType[]" requiredname="documentEType" type="checkbox" value="Notices / letters sent from Lands Department or other departments"/>
+<label class="form-check-label" for="documentECheckbox2" i18ntext="noticesLettersSentFromLandsDepartmentOrOtherDepartments">
+</label>
+</div>
+</div>
+<div class="w-100 d-flex position-relative mt-2 documentEType extraInputWrapper hidden"></div>
+</div>
+</div>
+</div>
+<div class="buttonsWrapper">
+<div class="form-group row mt-5">
+<div class="col-lg-12">
+<div class="float-right">
+<button class="btn btn-primary mr-2" i18ntext="previous" name="previousButton" type="button"></button>
+<button class="btn btn-primary" i18ntext="next" name="nextButton" type="button"></button>
+</div>
+</div>
+</div>
+</div>
+<div class="formNo">
+<span i18ntext="formNoLabel"></span>:
+            <span i18ntext="formNo"></span>
+</div>
+</div>
+<!-- Part 4 -->
+<div class="mobileTab d-block d-lg-none">
+<b i18ntext="part4"></b><br/>
+<span i18ntext="part4Title"></span>
+</div>
+<div class="tabContent tab4" data-tab="tab4">
+<div class="contentWrapper">
+<h3 i18ntext="part4Title"></h3>
+<div class="consentToDisclosureOfPersonalData_text"></div>
+<br/>
+<br/>
+<div class="notice_text"></div>
+<div class="form-group row">
+<div class="col-lg-12 d-flex flex-column">
+<div class="checkbox-group">
+<div class="form-check mb-2 mr-2">
+<input class="form-check-input" id="declare_notice" name="declare_notice" placeholder="Please declare that You have read and understood the above notice" required="" type="checkbox" value="Yes"/>
+<label class="form-check-label" for="declare_notice"><span class="text-danger">*</span>
+<span i18ntext="labelImportantNote"></span>
+</label>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="buttonsWrapper">
+<div class="form-group row mt-5">
+<div class="col-lg-12">
+<div class="float-right">
+<button class="btn btn-primary mr-2" i18ntext="previous" name="previousButton" type="button"></button>
+<button class="btn btn-primary" i18ntext="next" name="nextButton" type="button"></button>
+</div>
+</div>
+</div>
+</div>
+<div class="formNo">
+<span i18ntext="formNoLabel"></span>:
+            <span i18ntext="formNo"></span>
+</div>
+</div>
+<!-- Part 5 -->
+<div class="mobileTab d-block d-lg-none">
+<b i18ntext="part5"></b><br/>
+<span i18ntext="part5Title"></span>
+</div>
+<div class="tabContent tab5" data-tab="tab5">
+<div class="contentWrapper">
+<h3 i18ntext="labelSignature"></h3>
+<div class="signature_wrapper"></div>
+</div>
+<h4 i18ntext="part5Title"></h4>
+<div class="form-group row">
+<label class="col-lg-12" i18ntext="captchaRemark"> </label>
+</div>
+<div class="form-group row">
+<div class="col-lg-12">
+<div>
+<div id="captcha_image_audio_div">
+</div>
+</div>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-3 col-form-label" for="captchaInput" i18ntext="captchaInput"></label>
+<div class="col-lg-9 d-flex">
+<div class="w-100 position-relative">
+<input class="form-control" i18ntext="captchaInput" id="captchaInput" name="captchaInput" readonly="" required="" type="text" value="DEMO"/>
+<span class="text-danger requireDot">*</span>
+</div>
+</div>
+</div>
+<div class="buttonsWrapper">
+<div class="form-group row mt-5">
+<div class="col-lg-12">
+<div class="float-right">
+<button class="btn btn-primary mr-2" i18ntext="previous" name="previousButton" type="button"></button>
+<button class="btn btn-primary mr-2" i18ntext="submit" name="submitForm" type="button"></button>
+</div>
+</div>
+</div>
+</div>
+<div class="formNo">
+<span i18ntext="formNoLabel"></span>:
+            <span i18ntext="formNo"></span>
+</div>
+</div>
+<div class="form-group row">
+<label class="col-lg-12 col-form-label-sm"><span class="text-danger">*</span><span i18ntext="mandatory"></span></label>
+<br/>
+</div>
+<div class="buttonsWrapper">
+<button class="btn btn-primary mr-2" i18ntext="resetAll" name="resetAll" type="reset"></button>
+</div>
+</div>
+<div id="information">
+<h4 i18ntext="reviewConfirm"></h4>
+<div id="previewArea"></div>
+<button class="btn btn-primary mr-2" i18ntext="confirmSubmit" name="confirmSubmit" type="button"></button>
+<button class="btn btn-primary" i18ntext="back" name="back" type="button"></button>
+</div>
+</form>
+</section>
+</main><div hidden="" id="portal"><section><h1>{{ t.inquiry }}</h1><p v-if="!signed">{{t.inquiryHelp}}</p>
+<aside v-if="!signed" class="card"><p>{{t.demoAccountHelp}}</p><p><strong>DEMO-APP-000000000072</strong> · applicant@example.test</p><button type="button" @click="loadDemo">{{t.loadDemo}}</button></aside><form @submit.prevent="signIn" class="card" v-if="!signed&&!forgotOpen"><label>{{t.reference}}<input autocomplete="off" maxlength="80" required="" v-model="identifier"/></label><label>{{t.inquiryEmail}}<input type="email" autocomplete="off" required v-model="inquiryEmail"></label><label>{{t.password}}<input autocomplete="off" maxlength="40" required="" type="password" v-model="password"/></label><button>{{t.signIn}}</button> <button @click="requestPassword" class="secondary" type="button" :disabled="codeWait>0">{{codeWait?t.request+' ('+codeClock+')':t.request}}</button> <button @click="openForgot" class="text" type="button">{{t.forgotLink}}</button><p role="status" v-if="passwordHint">{{t.demoPassword}} <strong>{{demoPassword}}</strong></p></form>
+<form @submit.prevent="sendForgot" class="card" v-if="!signed&&forgotOpen"><h2>{{t.forgotLink}}</h2><p>{{t.forgotHelp}}</p><p role="status" v-if="forgotSent">{{t.forgotSent}}</p><template v-if="!forgotSent"><label>{{t.reference}}<input autocomplete="off" maxlength="80" required v-model="identifier"></label><label>{{t.forgotName}}<input autocomplete="off" maxlength="160" required v-model="forgot.name"></label><label>{{t.forgotPhone}}<input autocomplete="off" maxlength="40" required v-model="forgot.phone"></label><label>{{t.forgotLot}}<input autocomplete="off" maxlength="200" required v-model="forgot.lot"></label><label>{{t.forgotEmail}}<input type="email" autocomplete="off" required v-model="forgot.email"></label><label>{{t.forgotNote}}<textarea v-model="forgot.note" maxlength="500" rows="3" required></textarea></label><button>{{t.forgotSubmit}}</button></template> <button @click="closeForgot" class="secondary" type="button">{{t.forgotBack}}</button></form>
+<div class="inquiry-board" v-if="signed">
+<section class="inquiry-block"><div class="inquiry-head"><h2>{{t.status}}</h2><button @click="signOut" class="secondary" type="button">{{t.signOut}}</button></div><p class="inquiry-id"><strong>{{signed.id}}</strong><template v-if="signed.caseId"> · {{signed.caseId}}</template></p><p class="inquiry-status">{{t.statuses[signed.status]||signed.status}}</p><h3>{{t.noticesTitle}}</h3><ul class="notices" v-if="notices.length"><li v-for="note in notices">{{note}}</li></ul><p v-else="">{{t.none}}</p></section>
+<section class="inquiry-block"><h2>{{t.materialsTitle}}</h2><dl class="materials"><template v-for="row in materialRows"><dt>{{row[0]}}</dt><dd>{{row[1]||'—'}}</dd></template></dl></section>
+<section class="inquiry-block"><h2>{{t.requestsTitle}}</h2><article class="request" v-for="m in requests" :key="m.id"><p><strong>{{t.staff}}</strong><template v-if="m.subject"> · {{m.subject}}</template><template v-if="m.contextCaseId"> · {{m.contextCaseId}}</template></p><p>{{m.text||t.messages[m.code]}}</p><p v-if="m.files.length||m.doc"><a v-for="f in m.files" :href="f.content" :download="f.name">{{t.download}} {{f.name}}</a> <a :download="filenames[m.doc]" :href="docUrl(m.doc)" v-if="m.doc">{{t.download}} {{t.files[m.doc]}}</a></p><div class="reply" v-for="r in m.replies" :key="r.id"><p><strong>{{t.yourReply}}</strong> {{r.text||t.messages[r.code]}}</p><p><a v-for="f in r.files" :href="f.content" :download="f.name">{{t.download}} {{f.name}}</a> <a :download="filenames[r.doc]" :href="docUrl(r.doc)" v-if="r.doc">{{t.download}} {{t.files[r.doc]}}</a></p></div></article><p v-if="!requests.length">{{t.noRequests}}</p>
+<h3>{{t.replyHeading}}</h3><form @submit.prevent="send" class="subform" v-if="signed.status!=='Withdrawn'"><label>{{t.replyTo}}<select v-model="replyRequest"><option value="">Latest request</option><option v-for="m in requests" :value="m.id">{{m.subject||t.messages[m.code]}} {{m.contextCaseId}}</option></select></label><label>{{t.replyDetails}}<textarea v-model="replyText" maxlength="4000" rows="4"></textarea></label><label>{{t.reply}}<select v-model="replyCode"><option value="received">{{t.messages.received}}</option><option value="useConfirmed">{{t.messages.useConfirmed}}</option><option value="planProvided">{{t.messages.planProvided}}</option></select></label><label>{{t.replyUpload}}<input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt" @change="uploadReply" :disabled="replyUploading"></label><p v-if="replyFiles.length">{{replyFiles.map(f=>f.name).join(', ')}}</p><label>{{t.demoDoc}}<select v-model="replyDoc"><option value="">{{t.noneChosen}}</option><option :value="f" v-for="f in fileTypes">{{t.files[f]}}</option></select></label><button :disabled="replyUploading||!requests.length">{{t.send}}</button></form></section>
+<section class="inquiry-block"><h2>{{t.withdrawTitle}}</h2><p>{{canWithdraw?t.withdrawHelp:t.withdrawBlocked}}</p><p role="status" v-if="withdrawNotice">{{t[withdrawNotice]}}</p><form v-if="canWithdraw" @submit.prevent="withdrawApplication" class="subform"><label>{{t.withdrawReason}}<textarea v-model="withdrawReason" maxlength="500" rows="3" required></textarea></label><label class="inline-check"><input type="checkbox" v-model="withdrawConfirm" required> {{t.withdrawConfirm}}</label><button class="secondary" :disabled="!withdrawConfirm">{{t.withdrawSubmit}}</button></form></section>
+<section class="inquiry-block"><h2>{{t.downloadsTitle}}</h2><p>{{t.inquiryLocked}}</p><h3>Your submission</h3><ul class="downloads"><li v-for="file in submittedFiles"><a :href="file.href" :download="file.name">{{t.download}} {{file.name}}</a></li></ul><p v-if="!submittedFiles.length">No submitted files.</p><h3>Waiver processing</h3><ul class="downloads"><li v-for="doc in processingDownloads" :key="doc.id"><a :href="doc.content" :download="doc.name" @click="downloadIssued(doc)">{{t.download}} {{doc.name}}</a> · {{doc.kind||'Issued document'}} · {{doc.caseId}} · v{{doc.version}}</li></ul><p v-if="!processingDownloads.length">No processing documents are available yet.</p><h3>Waiver execution</h3><ul class="downloads"><li v-for="doc in executionDownloads" :key="doc.id"><a :href="doc.content" :download="doc.name" @click="downloadIssued(doc)">{{t.download}} {{doc.name}}</a> · {{doc.kind||'Issued document'}} · {{doc.caseId}} · v{{doc.version}}</li></ul><p v-if="!executionDownloads.length">No execution documents are available yet.</p></section>
+</div>
+</section><p class="error" role="alert" v-if="error">{{t[error]}}</p></div><script src="vendor/vue.global.prod.js"></script><script src="lao002-labels.js?v=aim82-inquiry"></script><script src="public-store.js?v=aim83-inq1"></script><script src="waiver-demo.js?v=aim83-inq1"></script><script src="lao002-form.js?v=aim83-publish2"></script><script src="select-ui.js?v=aim82-dropdown"></script><script src="public-guidance.js?v=aim79-20261214-r1"></script></body></html>

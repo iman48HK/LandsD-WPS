@@ -1,0 +1,10 @@
+{
+  "name": "landsd-wps-prototype",
+  "private": true,
+  "version": "0.0.0-aim82-83-r1",
+  "scripts": {
+    "test": "node --test tests/application-flow.cjs tests/aim53-details.cjs",
+    "test:browser": "node tests/aim82-83.cjs && node tests/smoke.cjs && node tests/flow.cjs && node tests/extra.cjs && node tests/check.cjs screenshots"
+  },
+  "devDependencies": { "playwright": "1.62.1" }
+}

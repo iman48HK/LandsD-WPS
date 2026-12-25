@@ -1,0 +1,154 @@
+{
+  "templates": [
+    {
+      "id": "d5a217d3-4bb5-4a7d-887e-a03c5f6ab161",
+      "kind": "email",
+      "code": "IS-ACK-EN",
+      "title": "Islands acknowledgement email",
+      "dlo": "Islands",
+      "language": "EN",
+      "versions": [
+        {
+          "id": "25684f07-48e3-4445-b269-e5ee0e459128",
+          "version": 1,
+          "status": "ACTIVE",
+          "subject": "Waiver case {case_id}",
+          "body": "Dear {applicant_name},\n\nThis message concerns case {case_id} for {lot_description}.\nCorrespondence address: {applicant_addr}.\nFee amount: {fee_amount}.",
+          "signature": "{dlo_name}\n{dlo_addr}\nTel: {dlo_phone}",
+          "note": "Seeded active email template",
+          "createdAt": "2026-12-24T04:49:59.885091+00:00"
+        }
+      ]
+    },
+    {
+      "id": "7726d680-d65c-4fb9-ae2d-b0fed01c47a3",
+      "kind": "letter",
+      "code": "IS-OFFER-EN",
+      "title": "Islands offer letter",
+      "dlo": "Islands",
+      "language": "EN",
+      "versions": [
+        {
+          "id": "ed930059-005e-4b64-953f-595bb3f0891f",
+          "version": 1,
+          "status": "ACTIVE",
+          "file": "ed930059-005e-4b64-953f-595bb3f0891f.docx",
+          "variables": [
+            "applicant_addr",
+            "applicant_name",
+            "case_id",
+            "dlo_addr",
+            "dlo_name",
+            "dlo_phone",
+            "fee_amount",
+            "letter_date",
+            "lot_description",
+            "waiver_no"
+          ],
+          "note": "Seeded active Word template",
+          "createdAt": "2026-12-23T12:46:46.612664+00:00"
+        }
+      ]
+    },
+    {
+      "id": "7799a354-2ae0-4ce3-b9ae-85a902420d29",
+      "kind": "email",
+      "code": "KE-ACK-EN",
+      "title": "Kowloon East acknowledgement email",
+      "dlo": "Kowloon East",
+      "language": "EN",
+      "versions": [
+        {
+          "id": "f0ec90dc-a8b5-4c40-86a9-ee76a8273ad0",
+          "version": 1,
+          "status": "ACTIVE",
+          "subject": "Waiver case {case_id}",
+          "body": "Dear {applicant_name},\n\nThis message concerns case {case_id} for {lot_description}.\nCorrespondence address: {applicant_addr}.\nFee amount: {fee_amount}.",
+          "signature": "{dlo_name}\n{dlo_addr}\nTel: {dlo_phone}",
+          "note": "Seeded active email template",
+          "createdAt": "2026-12-23T12:46:46.613182+00:00"
+        }
+      ]
+    },
+    {
+      "id": "ff2a98f3-ed38-4598-b3dc-0438c00589f9",
+      "kind": "letter",
+      "code": "KE-OFFER-EN",
+      "title": "Kowloon East offer letter",
+      "dlo": "Kowloon East",
+      "language": "EN",
+      "versions": [
+        {
+          "id": "caa7cfcb-496b-4354-87fa-e2c89ab223f2",
+          "version": 1,
+          "status": "ACTIVE",
+          "file": "caa7cfcb-496b-4354-87fa-e2c89ab223f2.docx",
+          "variables": [
+            "applicant_addr",
+            "applicant_name",
+            "case_id",
+            "dlo_addr",
+            "dlo_name",
+            "dlo_phone",
+            "fee_amount",
+            "letter_date",
+            "lot_description",
+            "waiver_no"
+          ],
+          "note": "Seeded active Word template",
+          "createdAt": "2026-12-23T12:46:46.613270+00:00"
+        }
+      ]
+    },
+    {
+      "id": "68eeca66-132a-4a9e-a57a-e771a1515de6",
+      "kind": "email",
+      "code": "ST-ACK-EN",
+      "title": "Sha Tin acknowledgement email",
+      "dlo": "Sha Tin",
+      "language": "EN",
+      "versions": [
+        {
+          "id": "364c9747-2494-4aa4-b812-8c2f2b3e6b53",
+          "version": 1,
+          "status": "ACTIVE",
+          "subject": "Waiver case {case_id}",
+          "body": "Dear {applicant_name},\n\nThis message concerns case {case_id} for {lot_description}.\nCorrespondence address: {applicant_addr}.\nFee amount: {fee_amount}.",
+          "signature": "{dlo_name}\n{dlo_addr}\nTel: {dlo_phone}",
+          "note": "Seeded active email template",
+          "createdAt": "2026-12-23T12:46:46.613832+00:00"
+        }
+      ]
+    },
+    {
+      "id": "2a555ac9-ef66-434d-8af7-5531fe7c2955",
+      "kind": "letter",
+      "code": "ST-OFFER-EN",
+      "title": "Sha Tin offer letter",
+      "dlo": "Sha Tin",
+      "language": "EN",
+      "versions": [
+        {
+          "id": "f5e01cf9-848c-413f-af19-a193f1e84376",
+          "version": 1,
+          "status": "ACTIVE",
+          "file": "f5e01cf9-848c-413f-af19-a193f1e84376.docx",
+          "variables": [
+            "applicant_addr",
+            "applicant_name",
+            "case_id",
+            "dlo_addr",
+            "dlo_name",
+            "dlo_phone",
+            "fee_amount",
+            "letter_date",
+            "lot_description",
+            "waiver_no"
+          ],
+          "note": "Seeded active Word template",
+          "createdAt": "2026-12-23T12:46:46.613939+00:00"
+        }
+      ]
+    }
+  ]
+}

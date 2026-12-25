@@ -1,0 +1,15 @@
+# Include inside the nginx http block for a local demonstration.
+# Start server/feedback.py separately on 127.0.0.1:7701.
+server {
+    listen 127.0.0.1:17883;
+    root /opt/wps/static;
+    index index.html;
+    location /api/ {
+        proxy_pass http://127.0.0.1:7701;
+        client_max_body_size 32k;
+    }
+    location / {
+        try_files $uri $uri/ =404;
+        add_header Cache-Control "no-cache";
+    }
+}
