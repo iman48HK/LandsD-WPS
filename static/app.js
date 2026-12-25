@@ -11,7 +11,7 @@ function askAction(message){
 }
 function useList({page,filtered,filters,taskMode,dlo,rev,current,data,operational,permit,inDistrict,audit,notify,terminal,nextDue,displayRecordStatus}){
  const picked=ref([]),index=ref(1),order=ref(''),direction=ref(1),officer=ref(''),auditText=ref(''),auditIndex=ref(1)
- const columns=computed(()=>({[page.value==='Case Processing'?'Case ID':page.value==='Waiver Applications'?'Application ID':'Reference']:c=>c.caseId||c.filingApplicationId||c.id,'Applicant / property':c=>c.applicant,'Type':c=>c.type,'Status':displayRecordStatus,'Handler':c=>c.handlers.join(), 'Due date':nextDue}))
+ const columns=computed(()=>({[page.value==='Case Processing'?'Case ID':page.value==='Waiver Applications'?'Application ID':'Application/Case ID']:c=>c.caseId||c.filingApplicationId||c.id,'Applicant / property':c=>c.applicant,'Type':c=>c.type,'Status':displayRecordStatus,'Handler':c=>c.handlers.join(), 'Due date':nextDue}))
  const sorted=computed(()=>{
   const value=columns.value[order.value]
   return value?[...filtered.value].sort((a,b)=>direction.value*String(value(a)||'').localeCompare(String(value(b)||''),'en',{numeric:true})):filtered.value
@@ -401,6 +401,7 @@ createApp({setup(){
  const validStatus=s=>!/^New status [0-9]+$/i.test(s)
  const updates=computed(()=>[...myInbox.value,...notices.value.map(n=>({...n,caseId:n.id,reminder:true}))])
 
+ function recordLabel(id){const c=data.value.cases.find(item=>item.id===id);return c?(c.caseId||c.filingApplicationId||c.id):id}
  function openInbox(n){if(!myInbox.value.includes(n))return;n.readAt=n.readAt||new Date().toISOString();open(visible.value.find(c=>c.id===n.caseId))}
  function deliverInbox(c,text){for(const userId of new Set(c.handlers)){if(userId===current.value?.id)continue;data.value.inbox.unshift({id:'msg-'+Date.now()+'-'+Math.random().toString(36).slice(2),caseId:c.id,userId,text,at:new Date().toISOString(),readAt:null})}}
  // AIM-59: internal supporting evidence and templated simulation. No email or payment transport.
@@ -801,7 +802,7 @@ createApp({setup(){
  });
  function bringUps(c){if(!c.caseId||c.caseStatus==='Completed')return [];return [['Next demand note',c.active.nextDemand],...(c.execution?.demands||[]).filter(n=>!n.cancelledAt&&n.amount>n.payments.reduce((sum,p)=>sum+p.amount,0)).map(n=>['Demand '+n.reference,n.dueDate]),...CASE_PAYMENT_NOTE_TYPES.map(p=>[p.label, ['Paid','Settled','Cancelled'].includes(c.active.paymentNotes?.[p.key]?.status)?'':c.active.paymentNotes?.[p.key]?.dueDate]),['Legacy payment (unclassified)',['Paid','Settled'].includes(c.active.paymentStatus)?'':c.active.paymentDue],['Inspection',c.active.nextInspection],['Fee review',c.active.feeReviewStatus==='Completed'?'':c.active.feeReviewDue],['Expiry',c.active.expiry],['Bring-up',c.active.reminderDate],...c.requirements.filter(d=>!['Received','Waived'].includes(d.status)).map(d=>['Document: '+d.type,d.due])].filter(x=>x[1]).map(([label,due])=>({label,due,days:days({due})}))}
  function nextDue(c){return c.caseId?(bringUps(c).sort((a,b)=>a.due.localeCompare(b.due))[0]?.due||''):c.pledge?.paused?'':c.due}
- const notices=computed(()=>[...visible.value.filter(c=>!c.caseId&&!c.pledge?.paused&&!terminal(c)&&days(c)<=workflowFor(c).lead).map(c=>({id:c.id,text:`${c.id} · ${days(c)<0?'Pledge overdue':'Pledge approaching'} · ${c.due}`,dlo:c.dlo})),...visible.value.flatMap(c=>bringUps(c).filter(x=>x.days<=(c.execution?.reminderDays??30)).map(x=>({id:c.id,dlo:c.dlo,text:`${c.caseId} · ${x.label} · ${x.due}${x.days<0?' · Overdue':''}`}))),...data.value.notifications.filter(n=>visible.value.some(c=>c.id===n.id))]);
+ const notices=computed(()=>[...visible.value.filter(c=>!c.caseId&&!c.pledge?.paused&&!terminal(c)&&days(c)<=workflowFor(c).lead).map(c=>({id:c.id,text:`${c.filingApplicationId||c.id} · ${days(c)<0?'Pledge overdue':'Pledge approaching'} · ${c.due}`,dlo:c.dlo})),...visible.value.flatMap(c=>bringUps(c).filter(x=>x.days<=(c.execution?.reminderDays??30)).map(x=>({id:c.id,dlo:c.dlo,text:`${c.caseId} · ${x.label} · ${x.due}${x.days<0?' · Overdue':''}`}))),...data.value.notifications.filter(n=>visible.value.some(c=>c.id===n.id))]);
  function days(c){return c.pledge?.paused?c.pledge.remaining:WpsRevamp.calendarDiff(c.due)}function terminal(c){if(c.caseId&&c.caseStatus!=='Processing')return c.caseStatus!=='Active';return workflowFor(c).steps.find(s=>s.name===c.status)?.next.length===0}function workflowFor(c){return c.workflowSnapshot||data.value.workflows[c.dlo][c.type]}function name(id){return data.value.users.find(u=>u.id===id)?.name||id}let toastTimer
  function notify(s){undo.value=null;toast.value=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.value='';undo.value=null},5000)}
  // Older builds copied the same snapshot under several migration keys. On quota
@@ -858,15 +859,15 @@ createApp({setup(){
   if(!userRoles(u).length||!userDlos(u).length){error.value='An approved account needs at least one role and district.';return}
   current.value=JSON.parse(JSON.stringify(u));dlo.value=districtOptions.value.length>1?'All assigned DLOs':districtOptions.value[0];u.lastLogin=stamp();lastActive.value=Date.now();error.value='';if(!it)syncPublicApplications();itProfile.value={current:'',next:'',email:u.recoveryEmail||''};audit(it?'System Admin (IT) signed in':'Mock LandsD account signed in',null);remember();restore();
  }
- function logout(){history.replaceState(null,'',location.pathname+location.search);sessionStorage.removeItem(sessionKey);adminArea.value='';adminOpen.value=false;exe.record=null;resetTemplateManager();error.value='';loginMode.value='ad';loginPass.value='';showForgot.value=false;resetNotice.value='';resetRemarkDraft();resetApplicationActions();current.value=null;selected.value=null;dialog.value='';page.value='Dashboard'}
+ function logout(){history.replaceState(null,'',location.pathname+location.search);sessionStorage.removeItem(sessionKey);adminArea.value='';adminOpen.value=false;exe.record=null;statusRecord.value=null;resetTemplateManager();error.value='';loginMode.value='ad';loginPass.value='';showForgot.value=false;resetNotice.value='';resetRemarkDraft();resetApplicationActions();current.value=null;selected.value=null;dialog.value='';page.value='Dashboard'}
  ['click','keydown'].forEach(e=>window.addEventListener(e,()=>lastActive.value=Date.now()));setInterval(()=>{if(current.value&&Date.now()-lastActive.value>1800000){logout();error.value='Session expired after 30 minutes of inactivity.'}},30000);
  function nav(p){if(p==='Case Execution')exe.record=null;
   if(p==='Administration')return toggleAdminNav()
   if(p==='My Tasks')taskMode.value='Assigned to me'
   adminArea.value=adminLinks.value.find(link=>link[1]===p&&link[0]!=='Templates'&&link[0]!=='Numbering')?.[0]||''
   dateFrom.value=dateTo.value=typeFilter.value=priorityFilter.value=''
- if(p==='Waiver Applications'||p==='Dashboard')syncPublicApplications();if(!canNavigate(p)){notify('You do not have access to this function.');return}resetRemarkDraft();resetApplicationActions();resetTemplateManager();if(window.innerWidth<=720)collapsed.value=true;page.value=p;selected.value=null;search.value='';statusFilter.value='';dueFilter.value='';if(p==='System Settings')openFilingSettings();if(p==='Workflow Configurator'){if(!admin.value)return;if(dlo.value==='All assigned DLOs')dlo.value=districtOptions.value[0];changeWorkflowCategory('Applications');loadWorkflow()}}
- function open(c){if(!c||!visible.value.includes(c))return;resetRemarkDraft();resetApplicationActions();normalizeSupplementTopics(c);adminArea.value='';page.value=c.caseId?'Case Processing':'Waiver Applications';selected.value=c;recordDraft.value=JSON.parse(JSON.stringify(c));recordIdDraft.value=c.caseId||c.filingApplicationId||c.id;recordIdError.value='';tab.value='Overview';message.value='';files.value=[];Vue.nextTick(()=>{const body=document.querySelector('.workspace-body');if(body)body.scrollTop=0})}
+ if(p==='Waiver Applications'||p==='Dashboard')syncPublicApplications();if(!canNavigate(p)){notify('You do not have access to this function.');return}resetRemarkDraft();resetApplicationActions();resetTemplateManager();if(window.innerWidth<=720)collapsed.value=true;page.value=p;selected.value=null;statusRecord.value=null;search.value='';statusFilter.value='';dueFilter.value='';if(p==='System Settings')openFilingSettings();if(p==='Workflow Configurator'){if(!admin.value)return;if(dlo.value==='All assigned DLOs')dlo.value=districtOptions.value[0];changeWorkflowCategory('Applications');loadWorkflow()}}
+ function open(c){if(!c||!visible.value.includes(c))return;resetRemarkDraft();resetApplicationActions();normalizeSupplementTopics(c);adminArea.value='';statusRecord.value=null;page.value=c.caseId?'Case Processing':'Waiver Applications';selected.value=c;recordDraft.value=JSON.parse(JSON.stringify(c));recordIdDraft.value=c.caseId||c.filingApplicationId||c.id;recordIdError.value='';tab.value='Overview';message.value='';files.value=[];Vue.nextTick(()=>{const body=document.querySelector('.workspace-body');if(body)body.scrollTop=0})}
  function status(c,s,remark){
  if(c.caseId&&c.caseStatus!=='Processing'&&!['Renewal / Termination','Active','Closed'].includes(s))throw Error('Use the execution request and approval process to close this case.');
  if(s===VALIDATED_STATUS&&!c.caseId&&!isApplicationComplete(c))throw Error('Complete the application checklist, record the administration fee on Documents, and accept every supplement before proceeding.');
@@ -1365,6 +1366,119 @@ createApp({setup(){
  function documentReceived(doc){return doc.receivedAt?new Date(doc.receivedAt).toLocaleString('en-GB',{hour12:false}):'Not recorded';}
 
  const exe=Vue.reactive(WpsExecution.bind({data,current,dlo,visible,editable,selected,open,permit,audit,notify,download,sys,admin,operational,hasRole,days,publishPublicState}));
+ const statusRecord=ref(null),statusFrom=ref('Waiver Applications'),statusHistoryOpen=ref(false);
+ function statusBandState(steps,stopped){
+  if(stopped)return 'stopped';
+  if(steps.length&&steps.every(step=>step.state==='done'))return 'done';
+  if(steps.some(step=>step.state==='current'))return 'current';
+  return 'upcoming';
+ }
+ function markStatusSteps(names,currentName,finished,started=true){
+  const currentIndex=finished?names.length:started?Math.max(0,names.indexOf(currentName)):-1;
+  return names.map((name,index)=>({name,state:!started?'upcoming':finished||index<currentIndex?'done':index===currentIndex?'current':'upcoming'}));
+ }
+ function applicationStatusStep(record){
+  const label=displayRecordStatus(record);
+  if(record.applicantWithdrawn||label==='Withdrawn')return {current:'Validating',finished:false,stopped:true,label:'Withdrawn'};
+  if(label==='Closed'||record.status==='Closed')return {current:'Validating',finished:false,stopped:true,label:'Closed'};
+  if(linkedCases(record).length||label==='Accepted'||record.caseId)return {current:'Accepted',finished:true,stopped:false,label:label==='Accepted'?'Accepted':'Accepted'};
+  return {current:'Validating',finished:false,stopped:false,label};
+ }
+ function processingStatusStep(record){
+  if(!record?.caseId)return {current:'In Assessment',finished:false,started:false,label:'Not started'};
+  if(['Active','Renewal / Termination','Closed'].includes(record.status)||['Active','Completed'].includes(record.caseStatus))return {current:'Approved - Offer Issued',finished:true,started:true,label:record.status};
+  const current=['In Assessment','In Review','Pending Approval','Approved - Offer Issued'].includes(record.status)?record.status:'In Assessment';
+  return {current,finished:false,started:true,label:record.status};
+ }
+ function executionStatusStep(record){
+  if(!record?.caseId||(!['Approved - Offer Issued','Active','Renewal / Termination','Closed'].includes(record.status)&&!['Active','Completed'].includes(record.caseStatus)))return {current:'Ready',finished:false,started:false,label:'Not started'};
+  const raw=exe.state(record);
+  const issued=['Issued','Executed','Monitoring'].includes(raw)||(exe.execution(record).letters||[]).some(letter=>letter.kind==='Waiver instrument'&&letter.issuedAt);
+  const current=record.caseStatus==='Completed'||raw==='Closed'||record.status==='Closed'?'Closed':record.status==='Renewal / Termination'?'Renewal / Termination':raw==='Monitoring'||(record.caseStatus==='Active'&&issued)?'Active':issued?'Issued':['In preparation','Awaiting signed instrument'].includes(raw)?'In preparation':'Ready';
+  return {current,finished:current==='Closed',started:true,label:raw||current};
+ }
+ function statusWaiting(record){
+  const label=displayRecordStatus(record);
+  if(record.applicantWithdrawn||['Closed','Withdrawn'].includes(label)||record.caseStatus==='Completed')return 'No further action';
+  if(!record.caseId&&label==='Supplement Requested')return 'Applicant';
+  if(record.caseId&&record.bdConsultationRequired&&!window.WpsApplicationFlow.consultationSettled(record)&&['In Assessment','Submitted'].includes(record.status))return 'B/D';
+  if(record.caseId&&record.status==='Approved - Offer Issued'&&!record.initialSettlement?.accepted)return 'Applicant';
+  if(record.caseId&&(exe.execution(record).demands||[]).some(note=>!note.cancelledAt&&exe.balance(note)>0))return 'Applicant';
+  return 'LandsD';
+ }
+ function statusOutstanding(record){
+  const items=[];
+  if(statusWaiting(record)==='No further action')return items;
+  const application=record.caseId?sourceApplication(record):record;
+  if(application){
+   const openTopics=(application.supplementTopics||[]).filter(topic=>topic.accepted!==true);
+   if(openTopics.length)items.push(openTopics.length===1?'1 supplement request is still open':openTopics.length+' supplement requests are still open');
+   const fee=adminFeeStatus(application);
+   if(fee!=='Paid'&&fee!=='Waived')items.push('Administration fee is '+fee.toLowerCase());
+   if(!application.caseId&&!linkedCases(application).length&&displayRecordStatus(application)!=='Accepted'&&displayRecordStatus(application)!=='Closed')items.push('Application is not yet accepted');
+  }
+  if(record.caseId){
+   if(record.bdConsultationRequired&&!window.WpsApplicationFlow.consultationSettled(record))items.push('B/D consultation reply is outstanding');
+   const fee=currentAssessment(record);
+   if(['In Assessment','In Review','Pending Approval'].includes(record.status)&&(!fee||['Not recorded','Suggested'].includes(valuationState(fee))))items.push('Final fee valuation is not recorded');
+   if(record.status==='Pending Approval')items.push('Approval decision is outstanding');
+   if(['Approved - Offer Issued','Active','Renewal / Termination'].includes(record.status)||['Active','Completed'].includes(record.caseStatus)){
+    if(record.caseStatus!=='Completed'&&!(exe.execution(record).letters||[]).some(letter=>letter.kind==='Waiver instrument'&&letter.issuedAt))items.push('Waiver instrument is not yet issued');
+    const demands=(exe.execution(record).demands||[]).filter(note=>!note.cancelledAt&&exe.balance(note)>0);
+    if(demands.length)items.push(demands.length===1?'1 demand note balance is outstanding':demands.length+' demand note balances are outstanding');
+    if(record.active?.nextInspection&&days({due:record.active.nextInspection})<=0)items.push('Inspection is due '+record.active.nextInspection);
+   }
+  }
+  return items;
+ }
+ function buildStatusView(record){
+  const application=record.caseId?(sourceApplication(record)||record):record;
+  const focus=record.caseId?(statusFrom.value==='Case Execution'?'Case Execution':'Case Processing'):'Waiver Applications';
+  const appStep=applicationStatusStep(application.caseId?record:application);
+  const caseRecord=record.caseId?record:(linkedCases(record)[0]||null);
+  const processStep=processingStatusStep(caseRecord);
+  const executeStep=executionStatusStep(caseRecord);
+  const phase=focus==='Case Execution'?'Case Execution':focus==='Case Processing'||record.caseId?'Case Processing':'Waiver Applications';
+  const status=record.caseId&&statusFrom.value==='Case Execution'?exe.state(record):displayRecordStatus(record);
+  const waiting=statusWaiting(record);
+  const chipsApp=[application.type, 'Admin fee '+adminFeeStatus(application), displayRecordStatus(application)];
+  const chipsProcess=caseRecord?[caseRecord.bdConsultationRequired?(window.WpsApplicationFlow.consultationSettled(caseRecord)?'B/D consultation settled':'B/D consultation outstanding'):'B/D consultation not required','Valuation '+valuationState(currentAssessment(caseRecord)),caseRecord.status]:['Processing not started'];
+  const chipsExecute=caseRecord&&executeStep.started?[exe.state(caseRecord), caseRecord.active?.expiry?('Expiry '+caseRecord.active.expiry):'Expiry not recorded']:['Execution not started'];
+  return {
+   record,
+   type:record.type,
+   dlo:record.dlo,
+   reference:record.caseId||record.filingApplicationId||record.id,
+   applicant:record.applicant,
+   lot:record.lot,
+   applicationId:application.filingApplicationId||application.id,
+   caseId:record.caseId||'',
+   status,
+   phase,
+   waiting,
+   handler:(record.handlers||[]).map(name).join(', ')||'Unassigned',
+   due:nextDue(record)||'',
+   summary:waiting==='No further action'?'This record is closed. The progress below shows the completed path.':'Waiting on '+waiting+'. Current status: '+status+'.',
+   bands:[
+    {name:'Waiver Applications',focus:phase==='Waiver Applications',note:appStep.stopped?appStep.label:'Receipt, validation and acceptance',steps:appStep.stopped?[{name:'Received',state:'done'},{name:'Validating',state:'upcoming'},{name:'Accepted',state:'upcoming'}]:markStatusSteps(['Received','Validating','Accepted'],appStep.current,appStep.finished),chips:chipsApp},
+    {name:'Case Processing',focus:phase==='Case Processing',note:processStep.started?'Assessment, consultation, review and approval':'Starts after the application is converted to a case',steps:markStatusSteps(['In Assessment','In Review','Pending Approval','Approved - Offer Issued'],processStep.current,processStep.finished,processStep.started),chips:chipsProcess},
+    {name:'Case Execution',focus:phase==='Case Execution',note:executeStep.started?'Instrument, payment, monitoring and closure':'Starts after the offer is issued',steps:markStatusSteps(['Ready','In preparation','Issued','Active','Renewal / Termination','Closed'],executeStep.current,executeStep.finished,executeStep.started),chips:chipsExecute}
+   ].map(band=>({...band,state:statusBandState(band.steps,band.name==='Waiver Applications'&&appStep.stopped)})),
+   cases:(record.caseId?[]:linkedCases(record)).filter(item=>visible.value.includes(item)).map(item=>({id:item.id,record:item,caseId:item.caseId,processing:item.status,execution:exe.state(item)})),
+   outstanding:statusOutstanding(record),
+   history:[...(record.history||[])]
+  };
+ }
+ const statusView=computed(()=>statusRecord.value&&visible.value.includes(statusRecord.value)?buildStatusView(statusRecord.value):null);
+ function openStatus(record,from){
+  if(!record||!visible.value.includes(record)){notify('This record is outside your access.');return}
+  statusFrom.value=from||(statusRecord.value?statusFrom.value:(record.caseId?(page.value==='Case Execution'?'Case Execution':'Case Processing'):'Waiver Applications'));
+  statusRecord.value=record;statusHistoryOpen.value=false;selected.value=null;exe.record=null;adminArea.value='';
+  page.value=statusFrom.value;
+  Vue.nextTick(()=>{const body=document.querySelector('.workspace-body');if(body)body.scrollTop=0});
+ }
+ function closeStatus(){const from=statusFrom.value||'Waiver Applications';statusRecord.value=null;statusHistoryOpen.value=false;page.value=from;if(from==='Case Execution')exe.record=null}
+ function openStatusRecord(){const record=statusRecord.value;if(!record)return;if(statusFrom.value==='Case Execution'){statusRecord.value=null;exe.show(record);page.value='Case Execution';return}open(record)}
  watch(()=>exe.record,c=>{if(!c||selected.value)return;recordIdDraft.value=c.caseId||c.id;recordIdError.value='';Vue.nextTick(()=>{const body=document.querySelector('.workspace-body');if(body)body.scrollTop=0})});
  const rev=Vue.reactive(WpsRevamp.bind({data,current,selected,recordDraft,dlo,page,tab,audit,notify,visible,filtered,open,search,statusFilter,typeFilter,dateFrom,dateTo,DLOS,assignFilingNumber,bringUps,terminal}));
  const libraryRows=Vue.computed(()=>{const q=search.value.trim().toLowerCase();return rev.library.filter(c=>!q||[c.caseId,...(c.previousCaseIds||[]),c.lotLine,c.dlo,c.tel,c.post,c.type,c.use,c.user,c.status,c.approved,c.officer,t(c.dlo),t(c.use),t(c.status),t(c.post),t(c.user)].join(' ').toLowerCase().includes(q));});
@@ -1482,5 +1596,5 @@ createApp({setup(){
   if(!selected.value||!merged)return null;
   return {template:caseEmailId.value,to:merged.to,subject:merged.subject,text:merged.text+'\n\nDemo only · not sent'};
  });
- return{issueLetterKind,currentAssessment,currentValuationNote,earlierAssessments,feeText,valuationState,caseLetterKinds,ledgerBalance,ledgerNextDue,openPaymentLedger,openLetterMerge,letterPdf,letterDocx,letterFileStamp,letterEvidence,downloadLetterDocx,saveCaseLetterDraft,publicLog,publicLogChannel,publicLogQuery,publicLogOpen,publicLogRows,canViewPublicLog,loadPublicLog,publicLogRaw,publicMaintenance,maintenanceDraft,canManagePublicMaintenance,loadPublicMaintenance,savePublicMaintenance,recoveryNotes,visibleRecoveries,recoveryOnFile,decideInquiryRecovery,maintenanceConfirm,maintenancePublishLabel,openMaintenanceConfirm,confirmMaintenancePublish,templateDistrict,templateState,tplError,templateBusy,emailDraft,letterDraft,letterVersionFile,letterVersionNote,openTemplateId,letterReplaceId,variableDraft,caseEmailId,caseLetterId,letterMerge,letterMergeError,letterMerging,emailFocus,templateDistricts,canViewTemplates,canManageTemplates,emailTemplates,letterTemplates,dictionary,sourceFields,caseEmails,caseLetters,unmergedEmail,mergedEmail,mergedLetterPdf,mergedLetterDocx,loadTemplates,openTemplates,changeTemplateDistrict,startEmail,startLetter,currentTemplate,insertVariable,saveEmail,setTemplateStatus,downloadLetter,uploadLetter,pickLetterFile,saveDictionary,addVariable,removeVariable,downloadDictionary,loadCaseTemplates,mergeLetter,bdFlag,goTransfer,invitation,replyLink,roleGroups,validation,undo,more,list,nextAction,updates,isOverdue,validStatus,tone,adminNav,toggleAdminNav,adminLinks,adminArea,adminOpen,detailsOpen,originalOpen,editGroup,channelView,correspondence,navigation,profileDraft,supplementReceived,supplementChannel,supplementDue,portalLinked,rev,exe,libraryRows,activeSupplementTopic,openSupplementTopic,referenceStage,categoryWorkflowSteps,linkedCases,sourceApplication,applicationLabel,caseLabel,caseText,openRelated,canConvert,convertToCase,documentSource,documentReceived,stageConfirmed,flowRequirement,templatePanel,templateScope,templateScopes,templateId,templateDraft,canUseTemplateScope,openTemplateManager,resetTemplateManager,saveTemplateSettings,supplementFiles,supplementBody,supplementSubject,supplementReplyTopic,supplementUploadKey,supplementUploading,canSupplement,canRequestSupplement,canRecordSupplementReply,canMarkAccepted,markAccepted,displayRecordStatus,adminFeePaymentStatus,conversationMessages,setSupplementAccepted,uploadSupplement,startSupplementReply,cancelSupplementReply,canConsult,consultationOffices,consultationDraft,consultationReply,consultationUploadKey,consultationUploading,consultationTemplate,issueConsultation,openConsultationReply,uploadConsultationReply,saveConsultationReply,districtMove,reassignmentDistricts,reassignApplication,paymentText,paymentFiles,paymentUploading,paymentFileKey,paymentError,paymentUploadError,uploadPaymentEvidence,clearPaymentAttachments,openPaymentEvidenceDialog,savePaymentEvidence,canSettleAdminFee,checkApplicationFee,adminFeeDraft,adminFeeFiles,adminFeeUploading,adminFeeFileKey,adminFeeError,uploadAdminFeeReceipt,saveAdminFeeRecord,adminFeeStatus,adminFeeReceipts,adminFeeRecorded,EMAIL_TEMPLATES,emailTemplate,demoEmailPreview,emailError,recordDemoEmail,combinedHistory,filingDistrict,filingDraft,filingError,filingPreview,canAccessFilingSettings,canEditFilingSettings,saveFilingSettings,recordIdDraft,recordIdError,idEditable,saveRecordId,workflowCategory,workflowCategories,changeWorkflowCategory,catalogForm,catalogRows,catalogProtected,catalogInUse,openCatalogForm,saveCatalogStatus,deleteCatalogStatus,caseFieldOptions,lao002Sections,nextHandlerRoles,supplementHandlerRoles,requestPublicClarification,loginMode,adAccount,itAccount,showForgot,forgotAccount,resetNotice,itLogDistrict,itUserDistrict,itProfile,adUsers,itAccounts,itStats,itDistrictUsers,itLogs,switchLogin,requestItReset,saveItProfile,signatureUploadKey,signatureRecord,signaturePreview,uploadSignature,permit,PERMISSION_RESOURCES,MATRIX_ACTIONS,TYPE_CLASSIFICATIONS,canClassify,roleForm,roleLabel,roleNames,roleScope,matrixRoles,availableRoles,canManageRoles,canEditRole,mayEditPermission,editRole,setRolePermission,saveRole,roleDeleteReason,removeRole,rolePreview,roleMembers,showRole,canNavigate,addWorkflowStatus,deleteRecord,deleteUser,openFeedback,hasRole,sys,userRoles,userDlos,districtOptions,operational,activeUser,inDistrict,canManageUser,firstLoginForm,showFirstLogin,registerFirstLogin,applicationTotals,PAYMENT_TYPES,PAYMENT_STATUSES,addCustomField,removeCustomField,legacyPaymentEntries,receivedLabel,myInbox,unreadCount,assignedCount,navLabel,openInbox,remarkText,remarkFiles,remarkUploading,remarkFileKey,uploadRemarks,saveRemark,workflowStepKey,statusDeleteReason,deleteWorkflowStatus,undoWorkflowDelete,deletedWorkflowStep,workflowType,intakeType,configuredWorkflow,changeWorkflowType,workflowFor,dashboardStatuses,canAssignRole,APPLICATION_STAGES,nextDue,bringUps,attachDocuments,documentType,mobile,recordDraft,APPLICATION_FIELDS,CASE_FIELDS,CASE_PHASES,CASE_PAYMENT_NOTE_TYPES,canApprove,saveRecord,addRequirement,overdueDays,fieldValue,fieldUpdate,statusChoices,fontLarge,STATES,DLOS,ROLES,data,current,dlo,page,collapsed,lang,loginName,loginPass,error,toast,selected,tab,search,statusFilter,typeFilter,dueFilter,priorityFilter,dateFrom,dateTo,taskMode,dialog,comment,target,nextStatus,message,files,department,userForm,wfDraft,storageWarning,t,admin,scope,users,localUsers,workflow,visible,filtered,editable,allowed,notices,days,terminal,name,notify,login,logout,nav,open,action,submitAction,upload,send,claim,editUser,saveUser,saveWorkflow,intake,saveProfile,download,exportData,reset,check,audit};
+ return{issueLetterKind,currentAssessment,currentValuationNote,earlierAssessments,feeText,valuationState,caseLetterKinds,ledgerBalance,ledgerNextDue,openPaymentLedger,openLetterMerge,letterPdf,letterDocx,letterFileStamp,letterEvidence,downloadLetterDocx,saveCaseLetterDraft,publicLog,publicLogChannel,publicLogQuery,publicLogOpen,publicLogRows,canViewPublicLog,loadPublicLog,publicLogRaw,publicMaintenance,maintenanceDraft,canManagePublicMaintenance,loadPublicMaintenance,savePublicMaintenance,recoveryNotes,visibleRecoveries,recoveryOnFile,decideInquiryRecovery,maintenanceConfirm,maintenancePublishLabel,openMaintenanceConfirm,confirmMaintenancePublish,templateDistrict,templateState,tplError,templateBusy,emailDraft,letterDraft,letterVersionFile,letterVersionNote,openTemplateId,letterReplaceId,variableDraft,caseEmailId,caseLetterId,letterMerge,letterMergeError,letterMerging,emailFocus,templateDistricts,canViewTemplates,canManageTemplates,emailTemplates,letterTemplates,dictionary,sourceFields,caseEmails,caseLetters,unmergedEmail,mergedEmail,mergedLetterPdf,mergedLetterDocx,loadTemplates,openTemplates,changeTemplateDistrict,startEmail,startLetter,currentTemplate,insertVariable,saveEmail,setTemplateStatus,downloadLetter,uploadLetter,pickLetterFile,saveDictionary,addVariable,removeVariable,downloadDictionary,loadCaseTemplates,mergeLetter,bdFlag,goTransfer,invitation,replyLink,roleGroups,validation,undo,more,list,nextAction,updates,isOverdue,validStatus,tone,adminNav,toggleAdminNav,adminLinks,adminArea,adminOpen,detailsOpen,originalOpen,editGroup,channelView,correspondence,navigation,profileDraft,supplementReceived,supplementChannel,supplementDue,portalLinked,rev,exe,libraryRows,activeSupplementTopic,openSupplementTopic,referenceStage,categoryWorkflowSteps,linkedCases,sourceApplication,applicationLabel,caseLabel,caseText,openRelated,canConvert,convertToCase,documentSource,documentReceived,stageConfirmed,flowRequirement,templatePanel,templateScope,templateScopes,templateId,templateDraft,canUseTemplateScope,openTemplateManager,resetTemplateManager,saveTemplateSettings,supplementFiles,supplementBody,supplementSubject,supplementReplyTopic,supplementUploadKey,supplementUploading,canSupplement,canRequestSupplement,canRecordSupplementReply,canMarkAccepted,markAccepted,displayRecordStatus,adminFeePaymentStatus,conversationMessages,setSupplementAccepted,uploadSupplement,startSupplementReply,cancelSupplementReply,canConsult,consultationOffices,consultationDraft,consultationReply,consultationUploadKey,consultationUploading,consultationTemplate,issueConsultation,openConsultationReply,uploadConsultationReply,saveConsultationReply,districtMove,reassignmentDistricts,reassignApplication,paymentText,paymentFiles,paymentUploading,paymentFileKey,paymentError,paymentUploadError,uploadPaymentEvidence,clearPaymentAttachments,openPaymentEvidenceDialog,savePaymentEvidence,canSettleAdminFee,checkApplicationFee,adminFeeDraft,adminFeeFiles,adminFeeUploading,adminFeeFileKey,adminFeeError,uploadAdminFeeReceipt,saveAdminFeeRecord,adminFeeStatus,adminFeeReceipts,adminFeeRecorded,EMAIL_TEMPLATES,emailTemplate,demoEmailPreview,emailError,recordDemoEmail,combinedHistory,filingDistrict,filingDraft,filingError,filingPreview,canAccessFilingSettings,canEditFilingSettings,saveFilingSettings,recordIdDraft,recordIdError,idEditable,saveRecordId,workflowCategory,workflowCategories,changeWorkflowCategory,catalogForm,catalogRows,catalogProtected,catalogInUse,openCatalogForm,saveCatalogStatus,deleteCatalogStatus,caseFieldOptions,lao002Sections,nextHandlerRoles,supplementHandlerRoles,requestPublicClarification,loginMode,adAccount,itAccount,showForgot,forgotAccount,resetNotice,itLogDistrict,itUserDistrict,itProfile,adUsers,itAccounts,itStats,itDistrictUsers,itLogs,switchLogin,requestItReset,saveItProfile,signatureUploadKey,signatureRecord,signaturePreview,uploadSignature,permit,PERMISSION_RESOURCES,MATRIX_ACTIONS,TYPE_CLASSIFICATIONS,canClassify,roleForm,roleLabel,roleNames,roleScope,matrixRoles,availableRoles,canManageRoles,canEditRole,mayEditPermission,editRole,setRolePermission,saveRole,roleDeleteReason,removeRole,rolePreview,roleMembers,showRole,canNavigate,addWorkflowStatus,deleteRecord,deleteUser,openFeedback,hasRole,sys,userRoles,userDlos,districtOptions,operational,activeUser,inDistrict,canManageUser,firstLoginForm,showFirstLogin,registerFirstLogin,applicationTotals,PAYMENT_TYPES,PAYMENT_STATUSES,addCustomField,removeCustomField,legacyPaymentEntries,receivedLabel,myInbox,unreadCount,assignedCount,navLabel,openInbox,recordLabel,remarkText,remarkFiles,remarkUploading,remarkFileKey,uploadRemarks,saveRemark,workflowStepKey,statusDeleteReason,deleteWorkflowStatus,undoWorkflowDelete,deletedWorkflowStep,workflowType,intakeType,configuredWorkflow,changeWorkflowType,workflowFor,dashboardStatuses,canAssignRole,APPLICATION_STAGES,nextDue,bringUps,attachDocuments,documentType,mobile,recordDraft,APPLICATION_FIELDS,CASE_FIELDS,CASE_PHASES,CASE_PAYMENT_NOTE_TYPES,canApprove,saveRecord,addRequirement,overdueDays,fieldValue,fieldUpdate,statusChoices,fontLarge,STATES,DLOS,ROLES,data,current,dlo,page,collapsed,lang,loginName,loginPass,error,toast,selected,tab,search,statusFilter,typeFilter,dueFilter,priorityFilter,dateFrom,dateTo,taskMode,dialog,comment,target,nextStatus,message,files,department,userForm,wfDraft,storageWarning,t,admin,scope,users,localUsers,workflow,visible,filtered,editable,allowed,notices,days,terminal,name,notify,login,logout,nav,open,action,submitAction,upload,send,claim,editUser,saveUser,saveWorkflow,intake,saveProfile,download,exportData,reset,check,audit,statusRecord,statusView,statusFrom,statusHistoryOpen,openStatus,closeStatus,openStatusRecord};
 }}).mount('#app');

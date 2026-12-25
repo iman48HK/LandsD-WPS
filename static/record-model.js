@@ -88,7 +88,51 @@ function migrateRecords(data){
   migrated.roleLabels={...(migrated.roleLabels||{}),'Approving Officer':migrated.roleLabels?.['Approving Officer']||'Approver'};
   migrated.permissionMatrixVersion=1;
  }
+ seedMyWork(migrated);
  return migrated;
+}
+function seedMyWork(data){
+ if((data.myWorkSampleVersion||0)>=1){
+  for(const item of data.inbox||[])if(String(item.id||'').startsWith('mywork-sample-')){
+   const record=(data.cases||[]).find(c=>c.id===item.caseId);
+   const label=record&&(record.caseId||record.filingApplicationId||record.id);
+   if(label)item.text=String(item.text||'').replace(' '+label,'').replace(/\.$/,'').replace(' assigned to you',' '+label+' assigned to you')+'.';
+  }
+  return;
+ }
+ data.inbox=data.inbox||[];
+ const aliases={'DLO Admin':'Local Admin','Case Handler':'Case Officer','Case Manager':'Approving Officer','System Admin':'Super Admin'};
+ const rolesOf=u=>(u.roles||[u.role]||[]).map(role=>aliases[role]||role);
+ const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Hong_Kong'});
+ const closed=c=>c.caseId?!['Processing','Active'].includes(c.caseStatus):['Closed','Rejected','Withdrawn','Cancelled','Converted to Cases'].includes(c.status);
+ const assign=(c,user,text)=>{
+  if(!c||!user)return;
+  c.handlers=Array.isArray(c.handlers)?c.handlers:[];
+  if(!c.handlers.includes(user.id))c.handlers.push(user.id);
+  const id='mywork-sample-'+user.id+'-'+c.id;
+  const label=c.caseId||c.filingApplicationId||c.id;
+  const message=text.replace(' assigned to you',' '+label+' assigned to you');
+  const existing=data.inbox.find(item=>item.id===id);
+  if(existing)existing.text=message;
+  else data.inbox.unshift({id,caseId:c.id,userId:user.id,text:message,at:new Date().toISOString(),readAt:null});
+ };
+ for(const dlo of Object.keys(data.workflows||{})){
+  const pick=role=>data.users.find(u=>u.enabled!==false&&u.approvalStatus!=='Pending approval'&&(u.dlos||[u.dlo]).includes(dlo)&&rolesOf(u).includes(role));
+  const admin=pick('Local Admin'),reviewer=pick('Review Officer'),approver=pick('Approving Officer');
+  const open=data.cases.filter(c=>c.dlo===dlo&&!closed(c));
+  const apps=open.filter(c=>!c.caseId);
+  const cases=open.filter(c=>c.caseId);
+  const overdue=apps.find(c=>c.due&&c.due<today)||apps[0];
+  const follow=apps.find(c=>c!==overdue)||apps[0];
+  assign(overdue,admin,'Sample application assigned to you.');
+  if(follow&&follow!==overdue)assign(follow,admin,'Sample application assigned to you for follow-up.');
+  assign(cases.find(c=>c.caseStatus==='Active')||cases[0],admin,'Sample case assigned to you.');
+  const review=apps.find(c=>/review/i.test(c.status||''))||cases.find(c=>c.caseStatus==='Processing')||apps[0];
+  assign(review,reviewer,'Sample record assigned to you for review.');
+  if(review&&reviewer){review.responsibility=review.responsibility||{assistants:[],reviewers:[],segments:[]};review.responsibility.reviewers=[...new Set([...(review.responsibility.reviewers||[]),reviewer.id])];}
+  assign(cases.find(c=>c.caseStatus==='Processing')||cases[0],approver,'Sample case assigned to you for approval.');
+ }
+ data.myWorkSampleVersion=1;
 }
 
 const BUILTIN_ROLES=[...WpsRevamp.roles,'B/D Recipient','System Admin','DLO Admin','Case Handler','Case Manager','Watcher'];
