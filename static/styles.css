@@ -773,6 +773,8 @@ textarea{min-height:90px}
 label{color:var(--wps-ink)}
 form>button.primary{margin-top:16px}
 .bd-flag-form{margin-top:18px}
+.bd-flag-form .form-grid>label.inline-check{display:flex;flex-direction:row;align-items:center;align-self:end;gap:9px;min-height:48px;margin:0;white-space:nowrap}
+.bd-flag-form .form-grid>label.inline-check input{margin:0;flex:0 0 18px}
 .admin-fee-docs dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:12px 0}
 .admin-fee-docs dt{font-weight:600}
 .admin-fee-docs form>label{margin-top:16px}
